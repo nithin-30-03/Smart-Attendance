@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View all registered students">
+    <title>Students | Smart Attendance</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+    <script>checkAuth();</script>
+    <style>
+        /* ==========================================
+           STUDENTS PAGE - UNIQUE HUMAN-FRIENDLY UI
+           ========================================== */
+
+        .students-hero {
+            padding-top: calc(80px + var(--spacing-xl));
+            padding-bottom: var(--spacing-md);
+            text-align: center;
+            position: relative;
+        }
+
+        .students-hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .hero-float-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--primary-gradient);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            margin: 0 auto var(--spacing-md);
+            animation: floatBounce 4s ease-in-out infinite;
+            box-shadow: 0 20px 50px rgba(102, 126, 234, 0.3);
+        }
+
+        @keyframes floatBounce {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            25% {
+                transform: translateY(-10px) rotate(2deg);
+            }
+
+            75% {
+                transform: translateY(-5px) rotate(-2deg);
+            }
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Stats Dashboard */
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: var(--spacing-md);
+            max-width: 700px;
+            margin: var(--spacing-lg) auto;
+            padding: 0 var(--spacing-md);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(30, 36, 66, 0.8) 0%, rgba(20, 26, 50, 0.9) 100%);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-lg);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--stat-accent);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card:nth-child(1) {
+            --stat-accent: linear-gradient(90deg, #4facfe, #00f2fe);
+        }
+
+        .stat-card:nth-child(2) {
+            --stat-accent: linear-gradient(90deg, #43e97b, #38f9d7);
+        }
+
+        .stat-card:nth-child(3) {
+            --stat-accent: linear-gradient(90deg, #fa709a, #fee140);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: var(--stat-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Search and Filter Section */
+        .search-section {
+            max-width: 1200px;
+            margin: 0 auto var(--spacing-lg);
+            padding: 0 var(--spacing-md);
+        }
+
+        .search-card {
+            background: linear-gradient(135deg, rgba(40, 50, 90, 0.6) 0%, rgba(30, 40, 70, 0.8) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-lg);
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: var(--spacing-md);
+            align-items: end;
+        }
+
+        .search-field label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .search-field input,
+        .search-field select {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(10, 14, 39, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-field input:focus,
+        .search-field select:focus {
+            outline: none;
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .search-field select option {
+            background-color: #1e2442;
+            color: #ffffff;
+        }
+
+        .btn-add {
+            padding: 14px 28px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        /* Students Grid */
+        .students-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md) var(--spacing-2xl);
+        }
+
+        .students-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .students-title {
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .students-count {
+            background: var(--primary-gradient);
+            color: white;
+            font-size: 0.85rem;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+        }
+
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        /* Student Card */
+        .student-card {
+            background: linear-gradient(135deg, rgba(30, 40, 70, 0.7) 0%, rgba(20, 30, 55, 0.8) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-lg);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .student-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .student-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .student-card:hover::before {
+            opacity: 1;
+        }
+
+        .student-header {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .student-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid transparent;
+            background: linear-gradient(var(--bg-secondary), var(--bg-secondary)) padding-box,
+                var(--primary-gradient) border-box;
+            flex-shrink: 0;
+        }
+
+        .student-avatar-placeholder {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .student-basic {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .student-name {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .student-id {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-family: 'Monaco', 'Consolas', monospace;
+        }
+
+        .student-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-sm);
+        }
+
+        .meta-tag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .student-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: var(--spacing-md);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            margin-top: var(--spacing-md);
+        }
+
+        .registered-date {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .view-btn {
+            background: rgba(102, 126, 234, 0.15);
+            color: var(--primary-purple);
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .view-btn:hover {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-2xl);
+        }
+
+        .empty-illustration {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto var(--spacing-lg);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+        }
+
+        .empty-illustration::after {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: rotateDashed 20s linear infinite;
+        }
+
+        @keyframes rotateDashed {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty-state h2 {
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            max-width: 400px;
+            margin: 0 auto var(--spacing-lg);
+        }
+
+        /* Loading State */
+        .loading-state {
+            text-align: center;
+            padding: var(--spacing-2xl);
+        }
+
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .loading-dots span {
+            width: 12px;
+            height: 12px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dots span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2000;
+            display: none;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            position: relative;
+            width: 90%;
+            max-width: 550px;
+            margin: 80px auto;
+            background: linear-gradient(135deg, rgba(30, 40, 70, 0.95) 0%, rgba(20, 30, 55, 0.98) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            z-index: 1;
+            animation: modalSlide 0.3s ease-out;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .modal-header h2 {
+            font-size: 1.4rem;
+            margin: 0;
+        }
+
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            border-radius: 50%;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(245, 87, 108, 0.2);
+            color: var(--error-color);
+        }
+
+        .modal-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid transparent;
+            background: linear-gradient(var(--bg-secondary), var(--bg-secondary)) padding-box,
+                var(--primary-gradient) border-box;
+            display: block;
+            margin: 0 auto var(--spacing-lg);
+        }
+
+        .modal-avatar-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 700;
+            color: white;
+            margin: 0 auto var(--spacing-lg);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+            padding-top: var(--spacing-lg);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-modal.delete {
+            background: rgba(245, 87, 108, 0.15);
+            color: var(--error-color);
+        }
+
+        .btn-modal.delete:hover {
+            background: var(--secondary-gradient);
+            color: white;
+        }
+
+        .btn-modal.close {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+        }
+
+        .btn-modal.close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .search-card {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-dashboard {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .stat-card {
+                padding: var(--spacing-md);
+            }
+
+            .stat-value {
+                font-size: 1.6rem;
+            }
+
+            .students-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span>👤</span> Smart Attendance
+            </a>
+            <div class="menu-toggle" id="menuToggle"
+                onclick="document.getElementById('navMenu').classList.toggle('active')">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="register.html" class="nav-link">Register</a></li>
+                <li><a href="attendance.html" class="nav-link">Attendance</a></li>
+                <li><a href="students.html" class="nav-link active">Students</a></li>
+                <li><a href="records.html" class="nav-link">Records</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="students-hero">
+        <div class="container">
+            <div class="hero-float-icon">👥</div>
+            <h1>Student Directory</h1>
+            <p class="hero-subtitle">
+                Manage your registered students. View profiles, track details, and keep your database organized.
+            </p>
+        </div>
+    </section>
+
+    <!-- Stats Dashboard -->
+    <div class="stats-dashboard">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="totalStudents">0</div>
+            <div class="stat-label">Students</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📚</div>
+            <div class="stat-value" id="totalDepartments">0</div>
+            <div class="stat-label">Departments</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✓</div>
+            <div class="stat-value" id="todayPresent">0</div>
+            <div class="stat-label">Present Today</div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-section">
+        <div class="search-card">
+            <div class="search-field">
+                <label>🔍 Search</label>
+                <input type="text" id="searchInput" placeholder="Search by name or ID...">
+            </div>
+            <div class="search-field">
+                <label>📂 Department</label>
+                <select id="filterDepartment">
+                    <option value="">All Departments</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Mechanical">Mechanical</option>
+                    <option value="Civil">Civil</option>
+                    <option value="Electrical">Electrical</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <a href="register.html" class="btn-add">
+                <span>➕</span> Add Student
+            </a>
+        </div>
+    </div>
+
+    <!-- Students Section -->
+    <div class="students-section">
+        <div class="students-header">
+            <h2 class="students-title">
+                <span>📋</span> All Students
+            </h2>
+            <span class="students-count" id="studentsCountBadge">0 students</span>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-state">
+            <div class="loading-dots">
+                <span></span><span></span><span></span>
+            </div>
+            <p style="color: var(--text-secondary);">Loading students...</p>
+        </div>
+
+        <!-- Students Grid -->
+        <div id="studentsGrid" class="students-grid" style="display: none;"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-illustration">📭</div>
+            <h2>No Students Found</h2>
+            <p>Start by registering your first student to build your directory.</p>
+            <a href="register.html" class="btn btn-primary">
+                <span>✨</span> Register First Student
+            </a>
+        </div>
+    </div>
+
+    <!-- Student Detail Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-overlay" onclick="closeModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Student Profile</h2>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div id="studentDetails">
+                <!-- Details loaded here -->
+            </div>
+            <div class="modal-actions">
+                <button id="deleteStudentBtn" class="btn-modal delete">🗑️ Delete Student</button>
+                <button onclick="closeModal()" class="btn-modal close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="storage.js"></script>
+    <script>
+        let allStudents = [];
+        let currentStudentId = null;
+
+        // Get initials
+        function getInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+        }
+
+        // Animate number
+        function animateNumber(elementId, target) {
+            const element = document.getElementById(elementId);
+            const duration = 800;
+            const start = 0;
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                element.textContent = Math.round(start + (target - start) * eased);
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+
+        // Load students
+        async function loadStudents() {
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('studentsGrid').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/students`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success && data.students) {
+                        allStudents = data.students;
+                        console.log(`Loaded ${allStudents.length} students from backend`);
+                    } else {
+                        throw new Error('Invalid response');
+                    }
+                } else {
+                    throw new Error('Backend not available');
+                }
+            } catch (error) {
+                console.log('Using localStorage:', error.message);
+                allStudents = getAllStudents();
+            }
+
+            document.getElementById('loadingState').style.display = 'none';
+            updateStatistics();
+            displayStudents(allStudents);
+        }
+
+        // Update statistics
+        async function updateStatistics() {
+            animateNumber('totalStudents', allStudents.length);
+
+            const departments = new Set(allStudents.map(s => s.department).filter(d => d));
+            animateNumber('totalDepartments', departments.size);
+
+            // Try to get today's attendance from backend API
+            let todayCount = 0;
+            try {
+                const response = await fetch(`${API_BASE_URL}/attendance`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success && data.records) {
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        todayCount = data.records.filter(r => {
+                            const recordDate = new Date(r.timestamp);
+                            recordDate.setHours(0, 0, 0, 0);
+                            return recordDate.getTime() === today.getTime();
+                        }).length;
+                    }
+                }
+            } catch (e) {
+                todayCount = getTodayAttendance().length;
+            }
+            animateNumber('todayPresent', todayCount);
+        }
+
+        // Display students
+        function displayStudents(students) {
+            const grid = document.getElementById('studentsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countBadge = document.getElementById('studentsCountBadge');
+
+            countBadge.textContent = `${students.length} student${students.length !== 1 ? 's' : ''}`;
+
+            if (students.length === 0) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            emptyState.style.display = 'none';
+
+            grid.innerHTML = students.map(student => {
+                const photoUrl = student.photo_url || student.photo;
+                const studentId = student.student_id || student.id;
+                const hasPhoto = photoUrl && photoUrl !== 'undefined' && !photoUrl.includes('svg+xml');
+
+                const avatar = hasPhoto
+                    ? `<img src="${photoUrl}" alt="${student.name}" class="student-avatar" onerror="this.outerHTML='<div class=\\'student-avatar-placeholder\\'>${getInitials(student.name)}</div>'">`
+                    : `<div class="student-avatar-placeholder">${getInitials(student.name)}</div>`;
+
+                const registeredDate = new Date(student.registered_date || student.registeredDate).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+
+                return `
+                    <div class="student-card" onclick="showStudentDetails('${studentId}')">
+                        <div class="student-header">
+                            ${avatar}
+                            <div class="student-basic">
+                                <div class="student-name">${student.name}</div>
+                                <div class="student-id">ID: ${studentId}</div>
+                                <div class="student-meta">
+                                    ${student.department ? `<span class="meta-tag">📚 ${student.department}</span>` : ''}
+                                    ${student.year ? `<span class="meta-tag">🎓 Year ${student.year}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="student-footer">
+                            <span class="registered-date">📅 ${registeredDate}</span>
+                            <button class="view-btn">View Profile</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Show student details
+        function showStudentDetails(studentId) {
+            const student = getStudentById(studentId);
+            if (!student) return;
+
+            currentStudentId = studentId;
+            const modal = document.getElementById('studentModal');
+            const details = document.getElementById('studentDetails');
+
+            const photoUrl = student.photo_url || student.photo;
+            const hasPhoto = photoUrl && photoUrl !== 'undefined' && !photoUrl.includes('svg+xml');
+
+            const avatar = hasPhoto
+                ? `<img src="${photoUrl}" alt="${student.name}" class="modal-avatar" onerror="this.outerHTML='<div class=\\'modal-avatar-placeholder\\'>${getInitials(student.name)}</div>'">`
+                : `<div class="modal-avatar-placeholder">${getInitials(student.name)}</div>`;
+
+            details.innerHTML = `
+                ${avatar}
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Full Name</div>
+                        <div class="detail-value">${student.name}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Student ID</div>
+                        <div class="detail-value">${student.student_id || student.id}</div>
+                    </div>
+                    ${student.email ? `
+                    <div class="detail-item">
+                        <div class="detail-label">Email</div>
+                        <div class="detail-value">${student.email}</div>
+                    </div>
+                    ` : ''}
+                    ${student.phone ? `
+                    <div class="detail-item">
+                        <div class="detail-label">Phone</div>
+                        <div class="detail-value">${student.phone}</div>
+                    </div>
+                    ` : ''}
+                    ${student.department ? `
+                    <div class="detail-item">
+                        <div class="detail-label">Department</div>
+                        <div class="detail-value">${student.department}</div>
+                    </div>
+                    ` : ''}
+                    ${student.year ? `
+                    <div class="detail-item">
+                        <div class="detail-label">Year</div>
+                        <div class="detail-value">Year ${student.year}</div>
+                    </div>
+                    ` : ''}
+                    <div class="detail-item">
+                        <div class="detail-label">Registered</div>
+                        <div class="detail-value">${new Date(student.registered_date || student.registeredDate).toLocaleDateString()}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Face Samples</div>
+                        <div class="detail-value">${student.samples ? student.samples.length : 0} samples</div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('studentModal').classList.remove('active');
+            currentStudentId = null;
+        }
+
+        // Delete student
+        document.getElementById('deleteStudentBtn').addEventListener('click', () => {
+            if (!currentStudentId) return;
+
+            if (confirm('Are you sure you want to delete this student? This action cannot be undone.')) {
+                const student = getStudentById(currentStudentId);
+                deleteStudent(currentStudentId);
+                showNotification(`${student.name} deleted successfully`, 'success');
+                closeModal();
+                loadStudents();
+            }
+        });
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', filterStudents);
+        document.getElementById('filterDepartment').addEventListener('change', filterStudents);
+
+        function filterStudents() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const department = document.getElementById('filterDepartment').value;
+
+            let filtered = allStudents;
+
+            if (searchTerm) {
+                filtered = filtered.filter(s =>
+                    s.name.toLowerCase().includes(searchTerm) ||
+                    (s.student_id || s.id).toLowerCase().includes(searchTerm)
+                );
+            }
+
+            if (department) {
+                filtered = filtered.filter(s => s.department === department);
+            }
+
+            displayStudents(filtered);
+        }
+
+        // Close modal on Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Initial load
+        loadStudents();
+    </script>
+</body>
+
+</html>

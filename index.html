@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Smart Attendance System - Modern face recognition based attendance management">
+    <title>Smart Attendance System | Face Recognition Attendance</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="config.js"></script>
+    <style>
+        /* ==========================================
+           INDEX PAGE - UNIQUE HUMAN-MADE DESIGN
+           ========================================== */
+
+        .hero-landing {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: calc(80px + var(--spacing-xl)) var(--spacing-md) var(--spacing-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-landing::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(67, 233, 123, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 40%, rgba(118, 75, 162, 0.1) 0%, transparent 40%);
+            animation: gradientDrift 20s ease-in-out infinite alternate;
+            z-index: -1;
+        }
+
+        @keyframes gradientDrift {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(-5%, 5%) rotate(10deg);
+            }
+        }
+
+        .hero-content {
+            max-width: 900px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(67, 233, 123, 0.1);
+            border: 1px solid rgba(67, 233, 123, 0.3);
+            padding: 8px 20px;
+            border-radius: var(--radius-full);
+            font-size: 0.9rem;
+            color: var(--accent-green);
+            margin-bottom: var(--spacing-lg);
+            animation: fadeSlideUp 0.8s ease-out;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.2);
+            }
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: var(--spacing-md);
+            animation: fadeSlideUp 0.8s ease-out 0.1s both;
+        }
+
+        .hero-title-gradient {
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--primary-purple) 50%, var(--accent-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto var(--spacing-xl);
+            line-height: 1.7;
+            animation: fadeSlideUp 0.8s ease-out 0.2s both;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: var(--spacing-2xl);
+            animation: fadeSlideUp 0.8s ease-out 0.3s both;
+        }
+
+        .btn-hero {
+            padding: 16px 32px;
+            border-radius: var(--radius-full);
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-hero.primary {
+            background: var(--accent-gradient);
+            color: #0a0e27;
+            box-shadow: 0 10px 30px rgba(67, 233, 123, 0.3);
+        }
+
+        .btn-hero.primary:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(67, 233, 123, 0.4);
+        }
+
+        .btn-hero.secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-hero.secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-cyan);
+            transform: translateY(-4px);
+        }
+
+        /* Stats Row */
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-xl);
+            animation: fadeSlideUp 0.8s ease-out 0.4s both;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: var(--spacing-2xl) var(--spacing-md);
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .section-tag {
+            display: inline-block;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 700;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-lg);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: linear-gradient(145deg, rgba(30, 40, 75, 0.6) 0%, rgba(20, 30, 55, 0.8) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--feature-accent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-card:nth-child(1) {
+            --feature-accent: linear-gradient(90deg, #4facfe, #00f2fe);
+        }
+
+        .feature-card:nth-child(2) {
+            --feature-accent: linear-gradient(90deg, #43e97b, #38f9d7);
+        }
+
+        .feature-card:nth-child(3) {
+            --feature-accent: linear-gradient(90deg, #fa709a, #fee140);
+        }
+
+        .feature-card:nth-child(4) {
+            --feature-accent: linear-gradient(90deg, #a18cd1, #fbc2eb);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .feature-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* How It Works */
+        .workflow-section {
+            padding: var(--spacing-2xl) var(--spacing-md);
+            background: linear-gradient(180deg, transparent 0%, rgba(102, 126, 234, 0.03) 50%, transparent 100%);
+        }
+
+        .workflow-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .workflow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+            background: linear-gradient(135deg, rgba(30, 40, 75, 0.5) 0%, rgba(20, 30, 55, 0.6) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-lg);
+            transition: all 0.3s ease;
+        }
+
+        .workflow-step:hover {
+            transform: translateX(10px);
+            border-color: rgba(67, 233, 123, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--accent-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #0a0e27;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .step-description {
+            color: var(--text-secondary);
+        }
+
+        .step-action {
+            flex-shrink: 0;
+        }
+
+        .step-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent-green);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .step-link:hover {
+            gap: 10px;
+        }
+
+        /* Tech Stack */
+        .tech-section {
+            padding: var(--spacing-2xl) var(--spacing-md);
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .tech-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .tech-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .tech-icon {
+            font-size: 2.5rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .tech-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .tech-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: var(--spacing-2xl) var(--spacing-md);
+        }
+
+        .cta-card {
+            max-width: 800px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, rgba(67, 233, 123, 0.1) 0%, rgba(102, 126, 234, 0.1) 100%);
+            border: 1px solid rgba(67, 233, 123, 0.2);
+            border-radius: var(--radius-2xl);
+            padding: var(--spacing-2xl);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-card::before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 300%;
+            height: 300%;
+            background: radial-gradient(circle, rgba(67, 233, 123, 0.1) 0%, transparent 50%);
+            animation: ctaGlow 10s ease-in-out infinite;
+        }
+
+        @keyframes ctaGlow {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(20%, 20%);
+            }
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .cta-description {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        /* Footer */
+        .footer {
+            padding: var(--spacing-xl) var(--spacing-md);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            text-align: center;
+        }
+
+        .footer-content {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        #connectionStatus {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: var(--spacing-sm);
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-stats {
+                flex-direction: column;
+                gap: var(--spacing-md);
+            }
+
+            .workflow-step {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .step-action {
+                margin-top: var(--spacing-sm);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span>👤</span> Smart Attendance
+            </a>
+            <div class="menu-toggle" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="nav-link active">Home</a></li>
+                <li><a href="register.html" class="nav-link">Register</a></li>
+                <li><a href="attendance.html" class="nav-link">Attendance</a></li>
+                <li><a href="students.html" class="nav-link">Students</a></li>
+                <li><a href="records.html" class="nav-link">Records</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-landing">
+        <div class="hero-content">
+            <div class="hero-badge">
+                AI-Powered Face Recognition
+            </div>
+            <h1 class="hero-title">
+                Attendance Made<br>
+                <span class="hero-title-gradient">Effortlessly Smart</span>
+            </h1>
+            <p class="hero-description">
+                Transform your attendance management with cutting-edge face recognition.
+                Register once, mark attendance instantly — no cards, no hassle.
+            </p>
+            <div class="hero-actions">
+                <a href="register.html" class="btn-hero primary">
+                    <span>✨</span> Get Started
+                </a>
+                <a href="attendance.html" class="btn-hero secondary">
+                    <span>📷</span> Mark Attendance
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="studentCount">0</div>
+                    <div class="stat-label">Students</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="todayCount">0</div>
+                    <div class="stat-label">Present Today</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">99%</div>
+                    <div class="stat-label">Accuracy</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features-section">
+        <div class="section-header">
+            <div class="section-tag">Why Choose Us</div>
+            <h2 class="section-title">Powerful Features</h2>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3 class="feature-title">Face Recognition</h3>
+                <p class="feature-description">Advanced dlib with ResNet deep learning for real-time face detection and
+                    identification.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3 class="feature-title">Instant Processing</h3>
+                <p class="feature-description">Lightning-fast attendance marking with immediate verification and
+                    confirmation.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3 class="feature-title">Smart Analytics</h3>
+                <p class="feature-description">Comprehensive dashboards with detailed reports, statistics, and export
+                    options.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3 class="feature-title">Secure & Private</h3>
+                <p class="feature-description">Data stored locally with optional backend sync. Your data stays yours.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="workflow-section">
+        <div class="workflow-container">
+            <div class="section-header">
+                <div class="section-tag">Simple Process</div>
+                <h2 class="section-title">How It Works</h2>
+            </div>
+            <div class="workflow-steps">
+                <div class="workflow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">Register Students</div>
+                        <div class="step-description">Capture face samples using your camera to train the recognition
+                            model.</div>
+                    </div>
+                    <div class="step-action">
+                        <a href="register.html" class="step-link">Start →</a>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">Mark Attendance</div>
+                        <div class="step-description">Students face the camera for instant recognition and automatic
+                            attendance.</div>
+                    </div>
+                    <div class="step-action">
+                        <a href="attendance.html" class="step-link">Go →</a>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <div class="step-title">View Records</div>
+                        <div class="step-description">Track attendance history with detailed reports and export to CSV.
+                        </div>
+                    </div>
+                    <div class="step-action">
+                        <a href="records.html" class="step-link">View →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="tech-section">
+        <div class="section-header">
+            <div class="section-tag">Built With</div>
+            <h2 class="section-title">Technology Stack</h2>
+        </div>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <div class="tech-icon">🧠</div>
+                <div class="tech-name">dlib Library</div>
+                <div class="tech-desc">Face detection</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">🤖</div>
+                <div class="tech-name">ResNet Model</div>
+                <div class="tech-desc">Deep learning recognition</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">📹</div>
+                <div class="tech-name">WebRTC</div>
+                <div class="tech-desc">Camera access</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">💾</div>
+                <div class="tech-name">Local Storage</div>
+                <div class="tech-desc">Offline support</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="cta-card">
+            <div class="cta-content">
+                <h2 class="cta-title">Ready to Go Smart?</h2>
+                <p class="cta-description">Start managing attendance with face recognition today.</p>
+                <div style="display: flex; gap: var(--spacing-md); justify-content: center; flex-wrap: wrap;">
+                    <a href="register.html" class="btn-hero primary">
+                        <span>🚀</span> Register First Student
+                    </a>
+                    <a href="students.html" class="btn-hero secondary">
+                        <span>👥</span> View Students
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>© 2026 Smart Attendance System. Built with ❤️ and modern web technologies.</p>
+            <div id="connectionStatus">
+                <span class="status-indicator disconnected"></span>
+                Checking connection...
+            </div>
+        </div>
+    </footer>
+
+    <script src="storage.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Animate stats
+        function animateNumber(elementId, target) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+
+            const duration = 1500;
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 4);
+                element.textContent = Math.round(target * eased);
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+
+        // Load stats from backend API with localStorage fallback
+        async function loadStats() {
+            let studentCount = 0;
+            let todayCount = 0;
+
+            // Try to get students from API
+            try {
+                const studentsRes = await fetch(`${API_BASE_URL}/students`);
+                if (studentsRes.ok) {
+                    const data = await studentsRes.json();
+                    if (data.success && data.students) {
+                        studentCount = data.students.length;
+                    }
+                }
+            } catch (e) {
+                studentCount = getAllStudents().length;
+            }
+
+            // Try to get attendance from API
+            try {
+                const attendanceRes = await fetch(`${API_BASE_URL}/attendance`);
+                if (attendanceRes.ok) {
+                    const data = await attendanceRes.json();
+                    if (data.success && data.records) {
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        todayCount = data.records.filter(r => {
+                            const recordDate = new Date(r.timestamp);
+                            recordDate.setHours(0, 0, 0, 0);
+                            return recordDate.getTime() === today.getTime();
+                        }).length;
+                    }
+                }
+            } catch (e) {
+                todayCount = getTodayAttendance().length;
+            }
+
+            animateNumber('studentCount', studentCount);
+            animateNumber('todayCount', todayCount);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadStats);
+    </script>
+</body>
+
+</html>
